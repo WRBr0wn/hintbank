@@ -28,6 +28,7 @@ export default function CodeInput({
         value={value}
         maxLength={ROOM_CODE_LENGTH}
         placeholder="CODE"
+        aria-label="Room code"
         autoCapitalize="characters"
         // A code, not a credential: keeps password managers from offering to
         // save it while the field stays masked.

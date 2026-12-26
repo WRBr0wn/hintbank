@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import BankGrid from '../components/BankGrid'
+import LiveStatus from '../components/LiveStatus'
 import MpScoreStrip from './MpScoreStrip'
 import MpLanded from './MpLanded'
 import GuessFeed from './GuessFeed'
@@ -45,7 +46,7 @@ export default function TypedGuesserBoard({ view, seatId, connection, avatars, e
   return (
     <div className={g.screen}>
       <div className={g.scroll}>
-        {connection === 'reconnecting' && <div className={g.reconnect}>Reconnecting…</div>}
+        <LiveStatus>{connection === 'reconnecting' && <div className={g.reconnect}>Reconnecting…</div>}</LiveStatus>
         <div className={hp.play}>
           <div className={hp.main}>
             <div className={g.whoseTurn}>
@@ -64,16 +65,18 @@ export default function TypedGuesserBoard({ view, seatId, connection, avatars, e
               <div className={hp.barFill} style={{ width: `${(game.resolved / game.answersPerGame) * 100}%` }} />
             </div>
 
-            {hinterDropped && (
-              <div className={g.banner}>
-                <span className={g.bannerText}>{hinter?.name} is reconnecting…</span>
-                {isHost && (
-                  <button type="button" className={g.endBtn} onClick={() => onSend({ type: 'forceEndTurn' })}>
-                    End their turn
-                  </button>
-                )}
-              </div>
-            )}
+            <LiveStatus>
+              {hinterDropped && (
+                <div className={g.banner}>
+                  <span className={g.bannerText}>{hinter?.name} is reconnecting…</span>
+                  {isHost && (
+                    <button type="button" className={g.endBtn} onClick={() => onSend({ type: 'forceEndTurn' })}>
+                      End their turn
+                    </button>
+                  )}
+                </div>
+              )}
+            </LiveStatus>
 
             {me?.pending && (
               <div className={g.banner}>

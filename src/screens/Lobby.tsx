@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Avatar from '../components/Avatar'
+import LiveStatus from '../components/LiveStatus'
 import LobbySettings from './LobbySettings'
 import { avatarByKey } from '../avatars'
 import { openBoardView } from './roomScreen'
@@ -86,9 +87,9 @@ export default function Lobby({
 
   return (
     <div className={styles.lobby}>
-      {connection === 'reconnecting' && (
-        <div className={styles.reconnect}>Reconnecting…</div>
-      )}
+      <LiveStatus>
+        {connection === 'reconnecting' && <div className={styles.reconnect}>Reconnecting…</div>}
+      </LiveStatus>
 
       <section className={styles.codeRow}>
         <div className={styles.codeChip}>

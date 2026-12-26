@@ -206,7 +206,7 @@ function Ended({ status, onDone }: { status: 'kicked' | 'room-closed' | 'version
         : 'The room has closed.'
   return (
     <div className={styles.notice}>
-      <p>{message}</p>
+      <p role="alert">{message}</p>
       {status !== 'version' && (
         <button type="button" className={styles.noticeBtn} onClick={onDone}>
           Back

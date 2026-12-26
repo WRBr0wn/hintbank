@@ -183,6 +183,9 @@
    so a shared screen never shows it. Block selection and the long-press callout
    so a hold cannot select or pop up the text. */
 .holdPanel {
+  width: 100%;
+  font: inherit;
+  color: inherit;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -292,7 +295,7 @@
 
 .addInput:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
 }
 
 .addInput:disabled {

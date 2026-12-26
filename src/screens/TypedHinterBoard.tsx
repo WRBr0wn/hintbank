@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import BankGrid from '../components/BankGrid'
+import LiveStatus from '../components/LiveStatus'
 import MpScoreStrip from './MpScoreStrip'
 import MpLanded from './MpLanded'
 import GuessFeed from './GuessFeed'
@@ -49,7 +50,7 @@ export default function TypedHinterBoard({ view, connection, avatars, edition, o
   return (
     <div className={g.screen}>
       <div className={g.scroll}>
-        {connection === 'reconnecting' && <div className={g.reconnect}>Reconnecting…</div>}
+        <LiveStatus>{connection === 'reconnecting' && <div className={g.reconnect}>Reconnecting…</div>}</LiveStatus>
         <div className={hp.play}>
           <div className={hp.main}>
             <div className={g.whoseTurn}>
@@ -98,6 +99,7 @@ export default function TypedHinterBoard({ view, connection, avatars, edition, o
                       value={draft}
                       maxLength={24}
                       placeholder="Add a word to the bank"
+                      aria-label="Add a word to the bank"
                       onChange={(e) => setDraft(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
                     />

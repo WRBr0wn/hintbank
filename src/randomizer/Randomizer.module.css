@@ -314,7 +314,7 @@
 .target:focus {
   outline: none;
   color: var(--text);
-  border-bottom-color: var(--accent);
+  border-bottom-color: var(--accent-ink);
 }
 
 .target::-webkit-inner-spin-button,
