@@ -42,7 +42,7 @@ export default function CodeInput({
       <button
         type="button"
         className={styles.peek}
-        aria-label="Hold to show the code"
+        aria-label="Peek: hold to show the code"
         title="Hold to show the code"
         onPointerDown={() => setPeeking(true)}
         onPointerUp={() => setPeeking(false)}

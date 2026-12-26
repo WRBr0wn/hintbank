@@ -98,7 +98,7 @@ export default function Lobby({
             type="button"
             className={styles.code}
             onClick={() => setRevealed((r) => !r)}
-            aria-label={revealed ? 'Hide room code' : 'Reveal room code'}
+            aria-label={revealed ? `Hide room code ${view.code}` : 'Reveal room code'}
             title={revealed ? 'Tap to hide' : 'Tap to reveal'}
           >
             {revealed ? view.code : '••••••'}
@@ -150,7 +150,7 @@ export default function Lobby({
                     type="button"
                     className={styles.kick}
                     onClick={() => onSend({ type: 'kick', seatId: seat.id })}
-                    aria-label={`Remove ${seat.name}`}
+                    aria-label={`Kick ${seat.name}`}
                   >
                     Kick
                   </button>

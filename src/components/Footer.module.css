@@ -28,9 +28,5 @@
 
 .link {
   color: var(--accent-ink);
-  text-decoration: none;
-}
-
-.link:hover {
   text-decoration: underline;
 }

@@ -9,16 +9,21 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest",
-    "test:worker": "vitest run --config server/vitest.config.ts"
+    "test:worker": "vitest run --config server/vitest.config.ts",
+    "test:browser": "node e2e/run.mjs",
+    "check": "node scripts/check.mjs",
+    "deploy:server": "npm run check && wrangler deploy --config server/wrangler.toml"
   },
   "dependencies": {
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@cloudflare/vitest-pool-workers": "^0.8.71",
     "@cloudflare/workers-types": "^4.20250906.0",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.66.1",
     "@types/react": "^19.1.5",
     "@types/react-dom": "^19.1.5",
     "@vitejs/plugin-react": "^4.5.2",

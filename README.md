@@ -83,6 +83,11 @@ Run `npm install` first on a fresh checkout, then:
 - `npm test` — run the client and engine test suite.
 - `npm run test:worker` — run the multiplayer worker's suite, in a real workerd runtime.
 - `npm run build` — produce the static build.
+- `npm run check` — run everything that has to pass before shipping: lint, type checks, both test suites, the build, and a browser test that plays a two-player game. Pull requests and the site's deploy run the same command.
+- `npm run test:browser` — run the browser test alone. It starts its own room server on port 8787, so stop yours first.
+- `npm run deploy:server` — run the full check, then deploy the room server only if it passed.
+
+The browser test needs a one-time `npx playwright install chromium`, and again after a Playwright update.
 
 Multiplayer in dev needs the room server running too: `npx wrangler dev` from `server/`, and the Vite dev server proxies to it, so both halves run locally with no config. A production build points at a deployed worker via `VITE_ROOMS_URL`.
 

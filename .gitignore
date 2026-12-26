@@ -14,6 +14,9 @@ Thumbs.db
 # TypeScript build cache
 *.tsbuildinfo
 
+# Browser test failure traces
+test-results/
+
 # Vite cache
 .vite/
 
