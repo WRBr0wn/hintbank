@@ -11,6 +11,7 @@
     "test": "vitest",
     "test:worker": "vitest run --config server/vitest.config.ts",
     "test:browser": "node e2e/run.mjs",
+    "screenshots": "node e2e/run.mjs screenshots",
     "check": "node scripts/check.mjs",
     "deploy:server": "npm run check && wrangler deploy --config server/wrangler.toml"
   },

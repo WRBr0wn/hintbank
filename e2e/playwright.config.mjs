@@ -3,8 +3,10 @@ import { defineConfig, devices } from '@playwright/test'
 import { ROOMS_PORT, SITE_PORT } from './ports.mjs'
 
 const root = join(import.meta.dirname, '..')
-const { HINTBANK_TEST_SITE: site, HINTBANK_TEST_ROOMS: rooms } = process.env
-if (!site || !rooms) throw new Error('Start the browser test with `npm run test:browser`.')
+const { HINTBANK_TEST_SITE: site, HINTBANK_TEST_ROOMS: rooms, HINTBANK_PICTURES: pictures } = process.env
+if (!site || !rooms || !pictures) {
+  throw new Error('Start this with `npm run test:browser` or `npm run screenshots`.')
+}
 
 export default defineConfig({
   testDir: '.',
@@ -27,6 +29,17 @@ export default defineConfig({
     // page tries one.
     launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost'] },
   },
+  // run.mjs always names one of these, so neither command runs the other's file.
+  projects: [
+    { name: 'browser-test' },
+    {
+      name: 'screenshots',
+      testMatch: 'readme.shots.ts',
+      // Double density keeps the text sharp at the README's width.
+      use: { deviceScaleFactor: 2 },
+      metadata: { pictures },
+    },
+  ],
   webServer: [
     {
       command: `node node_modules/wrangler/bin/wrangler.js dev --config server/wrangler.toml --port ${ROOMS_PORT} --persist-to "${rooms}"`,

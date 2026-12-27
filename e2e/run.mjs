@@ -1,9 +1,11 @@
-// `npm run test:browser`: builds the site against a local room server, runs the
-// browser test, and cleans up. Everything it writes goes in a new temporary
+// `npm run test:browser` and `npm run screenshots`: builds the site against a
+// local room server, runs the browser test or takes the README's pictures, and
+// cleans up. Everything it writes goes in a new temporary
 // folder, so each run starts with no rooms and no rate-limit counts, and neither
-// dist/ nor the dev server's saved rooms are touched.
+// dist/ nor the dev server's saved rooms are touched. New pictures leave that
+// folder only once everything else has succeeded.
 import { spawn } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { connect } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -12,6 +14,9 @@ import { buildMentions, liveRoomsHost } from '../scripts/live-rooms.mjs'
 import { ROOMS_PORT, SITE_PORT } from './ports.mjs'
 
 const root = join(import.meta.dirname, '..')
+const project = process.argv[2] ?? 'browser-test'
+const PICTURES = ['menu', 'hinter', 'guesser'].flatMap((name) => [`${name}-light.png`, `${name}-dark.png`])
+let pictures = []
 
 function answers(port, host) {
   return new Promise((resolve) => {
@@ -54,6 +59,42 @@ function runNode(args, env) {
   })
 }
 
+const current = join(root, 'screenshots')
+const next = `${current}.new`
+const previous = `${current}.old`
+
+// A run killed between placePictures' two renames leaves only the old folder.
+function restorePictures() {
+  if (!existsSync(current) && existsSync(previous)) renameSync(previous, current)
+}
+
+// Swaps the whole folder, so screenshots/ only ever holds one run's pictures.
+function placePictures() {
+  // Any of these would otherwise end the process between the two renames.
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => {})
+  for (const dir of [next, previous]) rmSync(dir, { recursive: true, force: true })
+  try {
+    mkdirSync(next)
+    for (const { name, data } of pictures) writeFileSync(join(next, name), data)
+    const replacing = existsSync(current)
+    if (replacing) renameSync(current, previous)
+    try {
+      renameSync(next, current)
+    } catch (error) {
+      if (replacing) renameSync(previous, current)
+      throw error
+    }
+  } finally {
+    rmSync(next, { recursive: true, force: true })
+  }
+  try {
+    rmSync(previous, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 })
+  } catch {
+    console.warn('The new pictures are in place, but screenshots.old could not be deleted. Delete it by hand.')
+  }
+  for (const { name, data } of pictures) console.log(`screenshots/${name}  ${Math.round(data.length / 1024)} KB`)
+}
+
 async function run() {
   const busy = await portsInUse()
   if (busy.length) {
@@ -75,10 +116,15 @@ async function run() {
       console.error('The test build points at the live room server. Not running it.')
       return 1
     }
-    return await runNode(
-      ['node_modules/@playwright/test/cli.js', 'test', '--config', 'e2e/playwright.config.mjs'],
-      { HINTBANK_TEST_SITE: site, HINTBANK_TEST_ROOMS: join(temp, 'rooms') },
+    const taken = join(temp, 'pictures')
+    const code = await runNode(
+      ['node_modules/@playwright/test/cli.js', 'test', '--config', 'e2e/playwright.config.mjs', '--project', project],
+      { HINTBANK_TEST_SITE: site, HINTBANK_TEST_ROOMS: join(temp, 'rooms'), HINTBANK_PICTURES: taken },
     )
+    if (code === 0 && project === 'screenshots') {
+      pictures = PICTURES.map((name) => ({ name, data: readFileSync(join(taken, name)) }))
+    }
+    return code
   } finally {
     for (let i = 0; i < 20 && (await portsInUse()).length; i++) await sleep(250)
     // Windows can hold the room database open briefly after its server stops.
@@ -86,12 +132,14 @@ async function run() {
   }
 }
 
+if (project === 'screenshots') restorePictures()
 let code = await run()
 if (code === 0) {
   const left = await portsInUse()
   if (left.length) {
-    console.error(`The test left something running on port ${left.join(' and ')}.`)
+    console.error(`The run left something running on port ${left.join(' and ')}.`)
     code = 1
   }
 }
+if (code === 0 && project === 'screenshots') placePictures()
 process.exitCode = code
