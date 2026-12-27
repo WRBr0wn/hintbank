@@ -95,6 +95,19 @@ function placePictures() {
   for (const { name, data } of pictures) console.log(`screenshots/${name}  ${Math.round(data.length / 1024)} KB`)
 }
 
+// Wrangler writes its bundles beside its config file, and on Windows it is stopped
+// before it can delete them. A copy of the config in the temporary folder puts
+// them there too, where the cleanup below gets them.
+function copyWorkerConfig(dir) {
+  const server = join(root, 'server')
+  const config = readFileSync(join(server, 'wrangler.toml'), 'utf8')
+  const main = /^main = "(.+)"/m
+  if (!main.test(config)) throw new Error('server/wrangler.toml has no main line to point at the worker.')
+  const copy = join(dir, 'wrangler.toml')
+  writeFileSync(copy, config.replace(main, (_, file) => `main = ${JSON.stringify(join(server, file))}`))
+  return copy
+}
+
 async function run() {
   const busy = await portsInUse()
   if (busy.length) {
@@ -119,7 +132,12 @@ async function run() {
     const taken = join(temp, 'pictures')
     const code = await runNode(
       ['node_modules/@playwright/test/cli.js', 'test', '--config', 'e2e/playwright.config.mjs', '--project', project],
-      { HINTBANK_TEST_SITE: site, HINTBANK_TEST_ROOMS: join(temp, 'rooms'), HINTBANK_PICTURES: taken },
+      {
+        HINTBANK_TEST_SITE: site,
+        HINTBANK_TEST_WORKER: copyWorkerConfig(temp),
+        HINTBANK_TEST_ROOMS: join(temp, 'rooms'),
+        HINTBANK_PICTURES: taken,
+      },
     )
     if (code === 0 && project === 'screenshots') {
       pictures = PICTURES.map((name) => ({ name, data: readFileSync(join(taken, name)) }))

@@ -3,8 +3,13 @@ import { defineConfig, devices } from '@playwright/test'
 import { ROOMS_PORT, SITE_PORT } from './ports.mjs'
 
 const root = join(import.meta.dirname, '..')
-const { HINTBANK_TEST_SITE: site, HINTBANK_TEST_ROOMS: rooms, HINTBANK_PICTURES: pictures } = process.env
-if (!site || !rooms || !pictures) {
+const {
+  HINTBANK_TEST_SITE: site,
+  HINTBANK_TEST_WORKER: worker,
+  HINTBANK_TEST_ROOMS: rooms,
+  HINTBANK_PICTURES: pictures,
+} = process.env
+if (!site || !worker || !rooms || !pictures) {
   throw new Error('Start this with `npm run test:browser` or `npm run screenshots`.')
 }
 
@@ -42,7 +47,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `node node_modules/wrangler/bin/wrangler.js dev --config server/wrangler.toml --port ${ROOMS_PORT} --persist-to "${rooms}"`,
+      command: `node node_modules/wrangler/bin/wrangler.js dev --config "${worker}" --port ${ROOMS_PORT} --persist-to "${rooms}"`,
       cwd: root,
       // Answers 400 (not a room code) once the worker is up, before any rate limit.
       url: `http://localhost:${ROOMS_PORT}/rooms/ready`,
