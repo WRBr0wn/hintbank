@@ -58,7 +58,7 @@
 
 .nameInput:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
 }
 
 .picker {
@@ -194,7 +194,7 @@
 
 .codeInput:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
 }
 
 .join {

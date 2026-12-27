@@ -197,12 +197,16 @@ export default function HinterPlay({ game, roster, mode, randomizerUrl, onChange
         // Pointer events cover mouse, touch, and pen. Leave and cancel re-cover
         // the answer if the press slides off or is interrupted, so it can never
         // stay stuck revealed. The answer text is only in the DOM while held.
-        <div
+        <button
+          type="button"
           className={`${styles.answer} ${styles.holdPanel}`}
           onPointerDown={() => setRevealed(true)}
           onPointerUp={() => setRevealed(false)}
           onPointerLeave={() => setRevealed(false)}
           onPointerCancel={() => setRevealed(false)}
+          onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && setRevealed(true)}
+          onKeyUp={() => setRevealed(false)}
+          onBlur={() => setRevealed(false)}
         >
           <span className={styles.answerLabel}>
             {revealed ? `Secret answer${recycled ? ' · rerolled earlier' : ''}` : 'Hidden'}
@@ -212,7 +216,7 @@ export default function HinterPlay({ game, roster, mode, randomizerUrl, onChange
           ) : (
             <span className={styles.holdHint}>Hold to reveal answer</span>
           )}
-        </div>
+        </button>
       )}
 
       <section className={styles.bankSection}>
@@ -250,6 +254,7 @@ export default function HinterPlay({ game, roster, mode, randomizerUrl, onChange
                 value={draft}
                 maxLength={24}
                 placeholder="Add a word to the bank"
+                aria-label="Add a word to the bank"
                 disabled={!hinting}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
@@ -295,6 +300,7 @@ export default function HinterPlay({ game, roster, mode, randomizerUrl, onChange
                   value={landed}
                   maxLength={32}
                   placeholder="Answer that just landed"
+                  aria-label="Answer that just landed"
                   onChange={(e) => setLanded(e.target.value)}
                 />
               )}

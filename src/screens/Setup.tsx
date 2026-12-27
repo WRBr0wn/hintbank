@@ -285,7 +285,7 @@ export default function Setup({
         </div>
 
         <ul className={players.length >= 5 ? `${styles.players} ${styles.playersGrid}` : styles.players}>
-          {players.map((p) => (
+          {players.map((p, i) => (
             <li key={p.id} className={styles.player}>
               <div className={styles.row}>
                 <button
@@ -301,6 +301,7 @@ export default function Setup({
                   value={p.name}
                   maxLength={16}
                   placeholder="Player name"
+                  aria-label={`Player ${i + 1} name`}
                   onChange={(e) => update(p.id, { name: e.target.value })}
                 />
                 <button
@@ -322,6 +323,7 @@ export default function Setup({
                         key={key}
                         type="button"
                         className={avatarKey(p.avatar) === key ? styles.pickActive : styles.pick}
+                        aria-pressed={avatarKey(p.avatar) === key}
                         title={a.kind === 'image' ? a.label : undefined}
                         onClick={() => {
                           update(p.id, { avatar: a })

@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { EDITIONS, editionById, gamePath, type Edition } from '../editions'
 import EditionTileBody from '../components/EditionTileBody'
 import CodeInput from '../components/CodeInput'
+import LiveStatus from '../components/LiveStatus'
 import { lookupRoom, type RoomLookupResult } from '../net'
 import { ROOM_CODE_LENGTH, isRoomCode, normalizeRoomCode } from '../protocol'
 import { badCodeMessage, codeStatus, lookupVerdict, noRoomMessage } from './joinFlow'
@@ -87,9 +88,11 @@ function JoinBox() {
           {busy ? 'Looking…' : 'Join'}
         </button>
       </div>
-      {status && (
-        <p className={status.kind === 'error' ? styles.joinError : styles.joinVerdict}>{status.text}</p>
-      )}
+      <LiveStatus>
+        {status && (
+          <p className={status.kind === 'error' ? styles.joinError : styles.joinVerdict}>{status.text}</p>
+        )}
+      </LiveStatus>
     </div>
   )
 }

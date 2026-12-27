@@ -51,7 +51,7 @@ export default function Interstitial({ view, seatId, avatars, onSend, onLeave }:
       ) : (
         <>
           <h2 className={styles.name}>{hinter.name} is hinting next</h2>
-          <p className={styles.note}>{dropped ? `${hinter.name} is reconnecting…` : `Waiting for ${hinter.name} to start.`}</p>
+          <p className={styles.note} role="status">{dropped ? `${hinter.name} is reconnecting…` : `Waiting for ${hinter.name} to start.`}</p>
         </>
       )}
 

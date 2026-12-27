@@ -47,6 +47,7 @@ export default function EditModal({
           className={styles.input}
           value={value}
           maxLength={maxLength}
+          aria-labelledby={labelId}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && submit()}
         />

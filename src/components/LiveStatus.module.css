@@ -1,0 +1,5 @@
+/* Out of the flow while empty, so the parent's flex gap does not leave a hole.
+   Not display: none, which would hide the region from screen readers. */
+.slot:empty {
+  position: absolute;
+}

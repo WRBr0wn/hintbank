@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import LiveStatus from '../components/LiveStatus'
 import { useModalFocus } from '../hooks/useModalFocus'
 import { CHANGE_SETTINGS_DESC, roomMenuOptions } from './roomScreen'
 import type { Intent, NetError } from '../net'
@@ -75,7 +76,7 @@ export default function RoomMenu({
           </div>
         )}
 
-        {error && <p className={styles.error}>{error.message}</p>}
+        <LiveStatus>{error && <p className={styles.error}>{error.message}</p>}</LiveStatus>
 
         <div className={styles.footer}>
           <button type="button" className={styles.stay} onClick={onClose}>

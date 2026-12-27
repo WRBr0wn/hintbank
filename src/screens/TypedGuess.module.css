@@ -86,7 +86,7 @@
 
 .pickInput:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
 }
 
 /* The scroll box of matching terms. Capped so it never grows the page; it
@@ -118,7 +118,7 @@
 
 .pickItem:hover,
 .pickItem:focus-visible {
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
   outline: none;
 }
 

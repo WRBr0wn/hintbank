@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Avatar from '../components/Avatar'
+import LiveStatus from '../components/LiveStatus'
 import LobbySettings from './LobbySettings'
 import { avatarByKey } from '../avatars'
 import { openBoardView } from './roomScreen'
@@ -86,9 +87,9 @@ export default function Lobby({
 
   return (
     <div className={styles.lobby}>
-      {connection === 'reconnecting' && (
-        <div className={styles.reconnect}>Reconnecting…</div>
-      )}
+      <LiveStatus>
+        {connection === 'reconnecting' && <div className={styles.reconnect}>Reconnecting…</div>}
+      </LiveStatus>
 
       <section className={styles.codeRow}>
         <div className={styles.codeChip}>
@@ -97,7 +98,7 @@ export default function Lobby({
             type="button"
             className={styles.code}
             onClick={() => setRevealed((r) => !r)}
-            aria-label={revealed ? 'Hide room code' : 'Reveal room code'}
+            aria-label={revealed ? `Hide room code ${view.code}` : 'Reveal room code'}
             title={revealed ? 'Tap to hide' : 'Tap to reveal'}
           >
             {revealed ? view.code : '••••••'}
@@ -149,7 +150,7 @@ export default function Lobby({
                     type="button"
                     className={styles.kick}
                     onClick={() => onSend({ type: 'kick', seatId: seat.id })}
-                    aria-label={`Remove ${seat.name}`}
+                    aria-label={`Kick ${seat.name}`}
                   >
                     Kick
                   </button>

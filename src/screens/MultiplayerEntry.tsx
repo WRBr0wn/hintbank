@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import Avatar from '../components/Avatar'
 import CodeInput from '../components/CodeInput'
+import LiveStatus from '../components/LiveStatus'
 import { avatarKey } from '../avatars'
 import { editionById } from '../editions'
 import { lookupRoom, type RoomLookupResult } from '../net'
@@ -44,6 +45,7 @@ export default function MultiplayerEntry({
   onJoin: () => void
   onCancel: () => void
 }) {
+  const nameId = useId()
   const named = name.trim().length > 0
   const codeReady = code.trim().length === ROOM_CODE_LENGTH
 
@@ -91,8 +93,9 @@ export default function MultiplayerEntry({
       </div>
 
       <section className={styles.field}>
-        <div className={styles.subLabel}>Your name</div>
+        <label className={styles.subLabel} htmlFor={nameId}>Your name</label>
         <input
+          id={nameId}
           className={styles.nameInput}
           value={name}
           maxLength={MAX_NAME_LENGTH}
@@ -114,6 +117,7 @@ export default function MultiplayerEntry({
                 key={key}
                 type="button"
                 className={cls}
+                aria-pressed={on}
                 disabled={isTaken && !on}
                 title={isTaken ? 'Taken in this room' : a.kind === 'image' ? a.label : undefined}
                 onClick={() => onAvatar(a)}
@@ -165,9 +169,11 @@ export default function MultiplayerEntry({
           </button>
         </div>
 
-        {status && (
-          <p className={status.kind === 'error' ? styles.error : styles.verdict}>{status.text}</p>
-        )}
+        <LiveStatus>
+          {status && (
+            <p className={status.kind === 'error' ? styles.error : styles.verdict}>{status.text}</p>
+          )}
+        </LiveStatus>
 
         {/* A board view, not an identity choice: a display surface for a stream
             capture, a shared TV, or following along. Join-only: the first join
