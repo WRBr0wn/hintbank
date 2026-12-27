@@ -1,9 +1,9 @@
 // `npm run test:browser` and `npm run screenshots`: builds the site against a
 // local room server, runs the browser test or takes the README's pictures, and
-// cleans up. Everything it writes goes in a new temporary
-// folder, so each run starts with no rooms and no rate-limit counts, and neither
-// dist/ nor the dev server's saved rooms are touched. New pictures leave that
-// folder only once everything else has succeeded.
+// cleans up. Everything it writes goes in a new temporary folder, so each run
+// starts with no rooms and no rate-limit counts, and neither dist/ nor the dev
+// server's saved rooms are touched. New pictures leave that folder only once
+// everything else has succeeded.
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { connect } from 'node:net'
