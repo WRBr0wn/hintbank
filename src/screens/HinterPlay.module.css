@@ -488,6 +488,7 @@
 }
 
 .minus:hover {
+  color: var(--danger-fg-hover);
   background: var(--danger-soft-bg-hover);
 }
 

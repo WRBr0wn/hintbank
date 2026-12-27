@@ -72,10 +72,15 @@
   color: var(--accent-ink);
 }
 
-/* The edition's own name in the edition accent; the words around it stay in
-   text color. A lookless edition falls back to the surrounding color. */
+/* The edition's own name in the edition accent, or its darker name color on
+   light; the words around it stay in text color. A lookless edition falls back
+   to the surrounding color. */
 .editionName {
   color: var(--edition-accent, currentColor);
+}
+
+:root[data-theme='light'] .editionName {
+  color: var(--edition-name-light, currentColor);
 }
 
 /* The collection name in the selector's lockup, identical to the menu's

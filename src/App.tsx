@@ -94,7 +94,7 @@ export default function App({ editionId }: { editionId: string }) {
   // The edition's accent tints the game chrome (header divider, wordmark halo),
   // the same manifest value and inline-variable pattern the menu tiles use.
   const accent = edition.look
-    ? ({ '--edition-accent': edition.look.accent } as CSSProperties)
+    ? ({ '--edition-accent': edition.look.accent, '--edition-name-light': edition.look.nameOnLight } as CSSProperties)
     : undefined
 
   // The picker set: the edition's declared avatars (or the neutral default)

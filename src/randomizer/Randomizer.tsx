@@ -130,7 +130,7 @@ export default function Randomizer({ editionId }: { editionId: string }) {
   // The edition's accent carries its identity here like on the game page
   // (wordmark halo, edition name), the same inline-variable pattern throughout.
   const accent = edition?.look
-    ? ({ '--edition-accent': edition.look.accent } as CSSProperties)
+    ? ({ '--edition-accent': edition.look.accent, '--edition-name-light': edition.look.nameOnLight } as CSSProperties)
     : undefined
 
   return (
