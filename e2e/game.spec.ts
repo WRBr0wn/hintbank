@@ -4,15 +4,27 @@ import type { ServerMessage } from '../src/protocol'
 
 const ANSWERS = 5
 
+// Set directly rather than with the toggle, whose click would close an open list
+// and leave the mouse over the page. Some text colors ease between themes, and a
+// scan partway through would read a color that is in neither.
+async function showTheme(page: Page, theme: 'light' | 'dark') {
+  await page.evaluate(async (next) => {
+    document.documentElement.dataset.theme = next
+    await Promise.allSettled(document.getAnimations().map((animation) => animation.finished))
+  }, theme)
+}
+
 async function checkAxe(page: Page, screen: string) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    // Off until the palette is reworked: its text colors fail contrast on every
-    // screen.
-    .disableRules(['color-contrast'])
-    .analyze()
-  const found = violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
-  expect(found, `axe on ${screen}`).toEqual([])
+  for (const theme of ['light', 'dark'] as const) {
+    await showTheme(page, theme)
+    const { violations, passes } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze()
+    const found = violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} (${n.any[0]?.message})`).join(', ')}`)
+    expect(found, `axe on ${screen}, ${theme}`).toEqual([])
+    expect(passes.map((p) => p.id), `axe judged contrast on ${screen}, ${theme}`).toContain('color-contrast')
+  }
+  await showTheme(page, 'light')
 }
 
 // Every address outside the test site that any page tried to reach.
@@ -71,13 +83,33 @@ test('the menu, setup, and randomizer pages pass axe', async ({ context, page, b
   await expect(page.getByRole('heading', { name: 'Hint Bank' })).toBeVisible()
   await checkAxe(page, 'the main menu')
 
-  await page.goto('/hintbank/geography-edition/')
-  await expect(page.getByRole('heading', { name: 'Mode' })).toBeVisible()
-  await checkAxe(page, 'setup')
+  for (const edition of ['geography', 'pokemon']) {
+    await page.goto(`/hintbank/${edition}-edition/`)
+    await expect(page.getByRole('heading', { name: 'Mode' })).toBeVisible()
+    await checkAxe(page, `${edition} setup`)
 
-  await page.goto('/hintbank/geography-edition/randomizer/')
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  await checkAxe(page, 'the randomizer')
+    await page.goto(`/hintbank/${edition}-edition/randomizer/`)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await checkAxe(page, `the ${edition} randomizer`)
+  }
+})
+
+test('the theme toggle recolors the edition name without a reload', async ({ context, page, baseURL }) => {
+  watchNetwork(context, baseURL!)
+
+  for (const path of ['geography-edition/', 'geography-edition/randomizer/']) {
+    await page.goto(`/hintbank/${path}`)
+    const name = page.getByRole('banner').getByText('Geography', { exact: true })
+    await expect(name).toHaveCSS('color', 'rgb(9, 103, 179)')
+
+    let reloaded = false
+    page.once('load', () => (reloaded = true))
+    await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+    await expect(name).toHaveCSS('color', 'rgb(66, 165, 245)')
+    await page.getByRole('button', { name: 'Switch to light mode' }).click()
+    await expect(name).toHaveCSS('color', 'rgb(9, 103, 179)')
+    expect(reloaded).toBe(false)
+  }
 })
 
 test('two players finish a typed game and no answer reaches the guesser early', async ({ browser, baseURL }) => {

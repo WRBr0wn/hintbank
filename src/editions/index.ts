@@ -18,12 +18,15 @@ export interface SecondaryTag {
   label: string
 }
 
-// Per-tile visual identity, read by the menu tiles. The accent must read on
-// both themes; it colors the tile's edges, wash, and monogram. icon is a
-// public path like the sprites ("editions/<id>/..."), owned by the edition;
-// omitted, the tile shows a monogram of the display name's first letter.
+// An edition's visual identity. The accent colors decoration in both themes (the
+// tile's edges, wash, and monogram, the header's divider and halo) and the
+// edition's name in dark. It is too light to read as text on the light
+// background, so nameOnLight is the name's color there. icon is a public path
+// like the sprites ("editions/<id>/..."), owned by the edition; omitted, the
+// tile shows a monogram of the display name's first letter.
 export interface EditionLook {
   accent: string
+  nameOnLight: string
   icon?: string
 }
 
@@ -91,7 +94,7 @@ export const EDITIONS: Edition[] = [
     categories: POKEMON_CATEGORIES,
     secondaryTag: { label: 'Generation' },
     avatars: POKEMON_AVATARS,
-    look: { accent: '#ef5350' },
+    look: { accent: '#ef5350', nameOnLight: '#c91612' },
     credits: {
       disclaimer:
         'Hint Bank: Pokémon Edition is an unofficial fan project, not affiliated with Nintendo, Game Freak, or The Pokémon Company. Pokémon names and sprites are property of their respective owners.',
@@ -115,7 +118,7 @@ export const EDITIONS: Edition[] = [
     categories: GEOGRAPHY_CATEGORIES,
     secondaryTag: { label: 'Continent' },
     avatars: GEOGRAPHY_AVATARS,
-    look: { accent: '#42a5f5' },
+    look: { accent: '#42a5f5', nameOnLight: '#0967b3' },
     credits: {
       disclaimer: null,
       attribution: [

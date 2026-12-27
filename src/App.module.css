@@ -97,7 +97,7 @@
 }
 
 .titleAction:hover {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* On hover the whole title goes hover-gold together, two-tone set aside. The
@@ -105,7 +105,7 @@
    button's mid-transition color, which starts at text color and flashed "Bank"
    white for a frame. */
 .titleAction:hover .wordmarkAccent {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .edition {
@@ -116,10 +116,15 @@
   letter-spacing: 0.08em;
 }
 
-/* The edition's own name in the edition accent; "Edition" stays in the
-   subtitle's color. A lookless edition falls back to the surrounding color. */
+/* The edition's own name in the edition accent, or its darker name color on
+   light; "Edition" stays in the subtitle's color. A lookless edition falls back
+   to the surrounding color. */
 .editionName {
   color: var(--edition-accent, currentColor);
+}
+
+:root[data-theme='light'] .editionName {
+  color: var(--edition-name-light, currentColor);
 }
 
 /* The collection name, part of the wordmark lockup: all editions together are

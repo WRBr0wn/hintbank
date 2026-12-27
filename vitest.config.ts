@@ -7,5 +7,7 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
+    // Vitest empties CSS files by default; the contrast test reads this one.
+    css: { include: /src\/index\.css/ },
   },
 })

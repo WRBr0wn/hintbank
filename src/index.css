@@ -48,8 +48,8 @@
   --text: #e0e0e0;
   --text-2: #c9c9dd;
   --text-muted: #9a9ab0;
-  --text-faint: #6a6a82;
-  --text-soft: #888;
+  --text-faint: #9393a7;
+  --text-soft: #959595;
   --on-accent: #1a1a2e;
   --neutral-fill: #c9c9dd;
 
@@ -86,14 +86,14 @@
 
   --text: #1a1a2e;
   --text-2: #43465f;
-  --text-muted: #6a6d85;
-  --text-faint: #8589a0;
-  --text-soft: #777a90;
+  --text-muted: #616379;
+  --text-faint: #60647b;
+  --text-soft: #616477;
   --on-accent: #1a1a2e;
   --neutral-fill: #c6cad9;
 
   --accent: #f5c542;
-  --accent-ink: #98760a;
+  --accent-ink: #7d6108;
   --accent-hover: #ecc23f;
 
   --danger-accent: #c33b30;
@@ -102,7 +102,7 @@
   --danger-border: #e3aeae;
   --danger-soft-bg: #f7e1e1;
   --danger-soft-bg-hover: #f0cfcf;
-  --warn-text: #b06a1f;
+  --warn-text: #91571a;
 
   --menu-glow: rgba(236, 194, 63, 0.2);
 
@@ -120,6 +120,12 @@ body {
   background: var(--bg);
   color: var(--text);
   min-height: 100dvh;
+}
+
+/* The browser's own placeholder gray is too dim on the dark surfaces. */
+::placeholder {
+  color: var(--text-faint);
+  opacity: 1;
 }
 
 #root {
