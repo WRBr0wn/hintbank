@@ -4,11 +4,30 @@ A hint-giving party game for **2–8 players**, played on one shared screen - or
 
 Hint Bank is a **general party game that ships as editions.** You pick an edition from the main menu, then play. Two editions are live today: **Pokémon**, covering the full National Dex and other assorted categories, and **Geography**, covering the real world from countries to mountain ranges. More are on the way behind the same engine.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/menu-dark.png">
+  <img src="screenshots/menu-light.png" alt="The main menu: tiles for the Pokémon and Geography editions, Books and Marvel marked as coming soon, and a box to join a room by its code.">
+</picture>
+
 ## The idea
 
 One player is the **hinter** and holds a set of secret answers (5 to 10, your call), revealed to them one at a time. They have to get everyone else to guess each answer, but they can only give hints using words from a **Hint Bank** capped at **40 words** for their whole turn. Words in the **Hint Bank** can be used as many times as the **Hinter** would like, even reusing the same hint to get the other players to try again.
 
 However you play, the app is the board, the rulekeeper, and the scoreboard. Hints and guesses happen out loud - unless a multiplayer room switches guesses to typed picks - and the app tracks the Hint Bank, the score, and whose turn it is.
+
+Here is one moment of a typed multiplayer game, first on the hinter's screen, with the secret answer on it:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/hinter-dark.png">
+  <img src="screenshots/hinter-light.png" alt="The hinter's board: the secret answer, the current three-word hint, a partly filled Hint Bank shading from green to orange, the answers landed so far, the guesses, and the scores.">
+</picture>
+
+And on a guesser's screen, where the secret answer never appears:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/guesser-dark.png">
+  <img src="screenshots/guesser-light.png" alt="A guesser's board at the same moment: the same hint, Hint Bank, landed answers, guesses, and scores, with a box to type a guess and no secret answer.">
+</picture>
 
 ## Editions
 
@@ -85,9 +104,10 @@ Run `npm install` first on a fresh checkout, then:
 - `npm run build` — produce the static build.
 - `npm run check` — run everything that has to pass before shipping: lint, type checks, both test suites, the build, and a browser test that plays a two-player game. Pull requests and the site's deploy run the same command.
 - `npm run test:browser` — run the browser test alone. It starts its own room server on port 8787, so stop yours first.
+- `npm run screenshots` — retake the pictures in this README and replace the old ones. It uses the browser test's setup, so port 8787 has to be free here too.
 - `npm run deploy:server` — run the full check, then deploy the room server only if it passed.
 
-The browser test needs a one-time `npx playwright install chromium`, and again after a Playwright update.
+The browser test and the screenshots need a one-time `npx playwright install chromium`, and again after a Playwright update.
 
 Multiplayer in dev needs the room server running too: `npx wrangler dev` from `server/`, and the Vite dev server proxies to it, so both halves run locally with no config. A production build points at a deployed worker via `VITE_ROOMS_URL`.
 

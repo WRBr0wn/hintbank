@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import type { ServerMessage } from '../src/protocol'
+import { animationsDone, test } from './shared'
 
 const ANSWERS = 5
 
@@ -8,10 +9,10 @@ const ANSWERS = 5
 // and leave the mouse over the page. Some text colors ease between themes, and a
 // scan partway through would read a color that is in neither.
 async function showTheme(page: Page, theme: 'light' | 'dark') {
-  await page.evaluate(async (next) => {
+  await page.evaluate((next) => {
     document.documentElement.dataset.theme = next
-    await Promise.allSettled(document.getAnimations().map((animation) => animation.finished))
   }, theme)
+  await animationsDone(page)
 }
 
 async function checkAxe(page: Page, screen: string) {
@@ -25,27 +26,6 @@ async function checkAxe(page: Page, screen: string) {
     expect(passes.map((p) => p.id), `axe judged contrast on ${screen}, ${theme}`).toContain('color-contrast')
   }
   await showTheme(page, 'light')
-}
-
-// Every address outside the test site that any page tried to reach.
-let outsideCalls: string[] = []
-test.beforeEach(() => {
-  outsideCalls = []
-})
-test.afterEach(() => {
-  expect(outsideCalls, 'pages must not contact outside hosts').toEqual([])
-})
-
-function watchNetwork(context: BrowserContext, baseURL: string) {
-  const siteHost = new URL(baseURL).host
-  const note = (address: string) => {
-    const url = new URL(address)
-    if (/^(https?|wss?):$/.test(url.protocol) && url.host !== siteHost) outsideCalls.push(address)
-  }
-  context.on('request', (request) => note(request.url()))
-  const watchSockets = (page: Page) => page.on('websocket', (socket) => note(socket.url()))
-  context.pages().forEach(watchSockets)
-  context.on('page', watchSockets)
 }
 
 interface Frame {
@@ -76,8 +56,8 @@ function leakedAnswers(frame: Frame, turn: Turn): string[] {
   return secret.filter((answer) => strings.some((s) => s.includes(answer)))
 }
 
-test('the menu, setup, and randomizer pages pass axe', async ({ context, page, baseURL }) => {
-  watchNetwork(context, baseURL!)
+test('the menu, setup, and randomizer pages pass axe', async ({ context, page, watchNetwork }) => {
+  watchNetwork(context)
 
   await page.goto('/hintbank/')
   await expect(page.getByRole('heading', { name: 'Hint Bank' })).toBeVisible()
@@ -94,8 +74,8 @@ test('the menu, setup, and randomizer pages pass axe', async ({ context, page, b
   }
 })
 
-test('the theme toggle recolors the edition name without a reload', async ({ context, page, baseURL }) => {
-  watchNetwork(context, baseURL!)
+test('the theme toggle recolors the edition name without a reload', async ({ context, page, watchNetwork }) => {
+  watchNetwork(context)
 
   for (const path of ['geography-edition/', 'geography-edition/randomizer/']) {
     await page.goto(`/hintbank/${path}`)
@@ -112,7 +92,7 @@ test('the theme toggle recolors the edition name without a reload', async ({ con
   }
 })
 
-test('two players finish a typed game and no answer reaches the guesser early', async ({ browser, baseURL }) => {
+test('two players finish a typed game and no answer reaches the guesser early', async ({ browser, watchNetwork }) => {
   test.setTimeout(90_000)
   const frames: Frame[] = []
   const turns: Turn[] = []
@@ -120,7 +100,7 @@ test('two players finish a typed game and no answer reaches the guesser early', 
 
   async function openEntry(name: string): Promise<Page> {
     const context = await browser.newContext()
-    watchNetwork(context, baseURL!)
+    watchNetwork(context)
     const page = await context.newPage()
     page.on('websocket', (socket) => {
       socket.on('framereceived', ({ payload }) => {
