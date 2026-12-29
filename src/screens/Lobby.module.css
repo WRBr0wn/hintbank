@@ -116,8 +116,14 @@
   border-radius: 0.7rem;
 }
 
+/* Muted text rather than a faded row, which would take the name, the
+   reconnecting label, and Kick below readable contrast. */
 .seatDropped {
-  opacity: 0.55;
+  color: var(--text-muted);
+}
+
+.avatarDropped {
+  opacity: 0.5;
 }
 
 .seatName {

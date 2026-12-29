@@ -138,7 +138,7 @@ export default function Lobby({
             const dropped = seat.connection === 'reconnecting'
             return (
               <li key={seat.id} className={dropped ? `${styles.seat} ${styles.seatDropped}` : styles.seat}>
-                <Avatar avatar={avatar} size={34} />
+                <Avatar avatar={avatar} size={34} className={dropped ? styles.avatarDropped : undefined} />
                 <span className={styles.seatName}>
                   {seat.name}
                   {host && <span className={styles.host} title="Host"> 👑</span>}
