@@ -5,9 +5,9 @@ import { termPasses, type Category, type TagValue } from '../editions/terms'
 // The same derivation the local game page uses.
 export const deckSizeFor = (answersPerGame: number): number => answersPerGame + BANK_CAP
 
-// The filtered pool for a room's settings: the same termPasses predicate the
-// local deck builder and the randomizer use, so multiplayer cannot drift from
-// them. Names only, unshuffled: the caller shuffles and slices, keeping
+// The filtered pool for a turn's settings, for multiplayer and local play alike.
+// It filters with termPasses, as the randomizer does, so the three cannot drift
+// apart. Names only, unshuffled: the caller shuffles and slices, keeping
 // randomness out of shared code (the engine's convention). Each name appears
 // once, first occurrence winning: real categories collide (Blue, Pearl, Ruby,
 // Sapphire each sit in two Pokemon categories), and a doubled name would deal

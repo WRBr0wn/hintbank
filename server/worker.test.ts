@@ -5,6 +5,7 @@ import type { Env } from './env'
 import { isRoomCode } from '../src/protocol'
 import { BANK_CAP } from '../src/engine'
 import { LOOKUP_LIMIT } from './config'
+import places from '../src/editions/books/data/categories/places.json'
 
 const ORIGIN = 'https://wrbr0wn.github.io'
 const bindings = env as unknown as Env
@@ -422,15 +423,15 @@ describe('seat lifecycle', () => {
 
 // Drives create -> join -> lobby settings -> start -> ready, leaving the host
 // as the hinter of a live turn. Returns both sockets and the guest's seat id.
-async function toHostTurn(answers = 3): Promise<{
+async function toHostTurn(answers = 3, editionId = 'geography', categoryId = 'countries'): Promise<{
   code: string
   host: { ws: WebSocket; seatId: string }
   guest: { ws: WebSocket; seatId: string }
 }> {
-  const code = await createRoom('geography')
+  const code = await createRoom(editionId)
   const host = await joinAsHost(code)
   const guest = await joinGuest(code, 'Bob')
-  await act(host.ws, { v: 1, type: 'updateSettings', settings: { categoryIds: ['countries'], answersPerGame: answers } })
+  await act(host.ws, { v: 1, type: 'updateSettings', settings: { categoryIds: [categoryId], answersPerGame: answers } })
   await until(host.ws, (m) => m.type === 'snapshot' && m.view.settings.answersPerGame === answers)
   await act(host.ws, { v: 1, type: 'start' })
   await until(host.ws, (m) => m.type === 'snapshot' && m.view.phase === 'interstitial')
@@ -464,6 +465,15 @@ describe('gameplay: the deal and secrecy', () => {
     expect(guestTurn.view.game.hinterId).toBe(host.seatId)
     expect(guestTurn.view.hinter).toBeNull()
     expect(JSON.stringify(guestTurn)).not.toContain(hostTurn.view.hinter.currentAnswer)
+  })
+})
+
+describe('gameplay: the Books edition', () => {
+  it('deals a Books room from the Books data', async () => {
+    const { host } = await toHostTurn(5, 'books', 'places')
+    const turn = await snapshotOf(host.ws)
+    expect(turn.view.game.answersPerGame).toBe(5)
+    expect(places.map((p) => p.name)).toContain(turn.view.hinter.currentAnswer)
   })
 })
 

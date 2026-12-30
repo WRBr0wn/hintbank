@@ -4,6 +4,7 @@ import type { Category } from './terms'
 import type { PlayerAvatar } from '../types'
 import { CATEGORIES as POKEMON_CATEGORIES } from './pokemon/data/categories'
 import { CATEGORIES as GEOGRAPHY_CATEGORIES } from './geography/data/categories'
+import { CATEGORIES as BOOKS_CATEGORIES } from './books/data/categories'
 import { AVATARS as POKEMON_AVATARS } from './pokemon/avatars'
 import { AVATARS as GEOGRAPHY_AVATARS } from './geography/avatars'
 
@@ -134,12 +135,23 @@ export const EDITIONS: Edition[] = [
   {
     id: 'books',
     displayName: 'Books',
-    tagline: 'Authors, titles, and characters from the page.',
-    status: 'soon',
-    hasIP: false,
+    tagline: 'Titles, authors, characters, and places from the page.',
+    status: 'live',
+    hasIP: true,
     contentRating: 'everyone',
-    categories: [],
-    credits: EMPTY_CREDITS,
+    categories: BOOKS_CATEGORIES,
+    secondaryTag: { label: 'Shelf' },
+    look: { accent: '#66bb6a', nameOnLight: '#2a7430' },
+    credits: {
+      disclaimer:
+        'Hint Bank: Books Edition is an unofficial fan project. Titles, characters, and places belong to their respective owners.',
+      attribution: [],
+      production: {
+        lead: 'Hint Bank · Books Edition · A ',
+        link: { label: 'ZenVolka', href: 'https://discord.gg/DtzNtgwqjf' },
+        trail: ' production',
+      },
+    },
   },
   {
     id: 'marvel',
