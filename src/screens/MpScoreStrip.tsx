@@ -27,7 +27,7 @@ export default function MpScoreStrip({
             key={seat.id}
             className={`${isHinter ? styles.scoreHinter : styles.scoreChip} ${dropped ? styles.scoreDropped : ''}`}
           >
-            <Avatar avatar={avatarOf(avatars, seat)} size={30} />
+            <Avatar avatar={avatarOf(avatars, seat)} size={30} className={dropped ? styles.avatarDropped : undefined} />
             <span className={styles.scoreInfo}>
               <span className={styles.scoreName}>
                 {seat.name}

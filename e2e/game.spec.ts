@@ -28,6 +28,24 @@ async function checkAxe(page: Page, screen: string) {
   await showTheme(page, 'light')
 }
 
+async function openEntry(page: Page, name: string) {
+  await page.goto('/hintbank/geography-edition/')
+  await page.getByRole('button', { name: 'Online: Multiplayer' }).click()
+  await page.getByLabel('Your name').fill(name)
+}
+
+// Returns the room code.
+async function createRoom(host: Page): Promise<string> {
+  await host.getByRole('button', { name: 'Create room' }).click()
+  await host.getByRole('button', { name: 'Reveal room code' }).click()
+  return host.getByRole('button', { name: 'Hide room code' }).innerText()
+}
+
+async function enterCode(guest: Page, code: string) {
+  await guest.getByLabel('Room code', { exact: true }).fill(code)
+  await expect(guest.getByText('Room found')).toBeVisible()
+}
+
 interface Frame {
   to: string
   turn: number
@@ -92,13 +110,40 @@ test('the theme toggle recolors the edition name without a reload', async ({ con
   }
 })
 
+test("a disconnected player's row stays readable", async ({ browser, watchNetwork }) => {
+  async function openPage(): Promise<Page> {
+    const context = await browser.newContext()
+    watchNetwork(context)
+    return context.newPage()
+  }
+
+  const host = await openPage()
+  await openEntry(host, 'Ann')
+  const code = await createRoom(host)
+
+  const guest = await openPage()
+  await openEntry(guest, 'Bob')
+  await enterCode(guest, code)
+  await guest.getByRole('button', { name: 'Join', exact: true }).click()
+  await expect(host.getByText('Bob')).toBeVisible()
+
+  await guest.context().close()
+  await expect(host.getByText('reconnecting', { exact: true })).toBeVisible()
+  await checkAxe(host, 'a lobby with a disconnected player')
+
+  await host.getByRole('button', { name: 'Start', exact: true }).click()
+  await host.getByRole('button', { name: "I'm ready" }).click()
+  await expect(host.getByLabel('Player scores').getByText('·off')).toBeVisible()
+  await checkAxe(host, 'a board with a disconnected player')
+})
+
 test('two players finish a typed game and no answer reaches the guesser early', async ({ browser, watchNetwork }) => {
   test.setTimeout(90_000)
   const frames: Frame[] = []
   const turns: Turn[] = []
   let landed = 0
 
-  async function openEntry(name: string): Promise<Page> {
+  async function openRecorded(name: string): Promise<Page> {
     const context = await browser.newContext()
     watchNetwork(context)
     const page = await context.newPage()
@@ -107,21 +152,16 @@ test('two players finish a typed game and no answer reaches the guesser early', 
         frames.push({ to: name, turn: turns.length - 1, landed, message: JSON.parse(String(payload)) })
       })
     })
-    await page.goto('/hintbank/geography-edition/')
-    await page.getByRole('button', { name: 'Online: Multiplayer' }).click()
-    await page.getByLabel('Your name').fill(name)
+    await openEntry(page, name)
     return page
   }
 
-  const host = await openEntry('Ann')
+  const host = await openRecorded('Ann')
   await checkAxe(host, 'the entry form')
-  await host.getByRole('button', { name: 'Create room' }).click()
-  await host.getByRole('button', { name: 'Reveal room code' }).click()
-  const code = await host.getByRole('button', { name: 'Hide room code' }).innerText()
+  const code = await createRoom(host)
 
-  const guest = await openEntry('Bob')
-  await guest.getByLabel('Room code', { exact: true }).fill(code)
-  await expect(guest.getByText('Room found')).toBeVisible()
+  const guest = await openRecorded('Bob')
+  await enterCode(guest, code)
   await checkAxe(guest, 'the entry form with a code')
   await guest.getByRole('button', { name: 'Join', exact: true }).click()
 

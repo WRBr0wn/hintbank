@@ -120,7 +120,13 @@
   border-color: var(--accent);
 }
 
+/* Muted text rather than a faded chip, which would take the name, score, and
+   off label below readable contrast. */
 .scoreDropped {
+  color: var(--text-muted);
+}
+
+.avatarDropped {
   opacity: 0.5;
 }
 
