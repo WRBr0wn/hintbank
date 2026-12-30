@@ -9,9 +9,8 @@ import { LOOKUP_LIMIT } from './config'
 const ORIGIN = 'https://wrbr0wn.github.io'
 const bindings = env as unknown as Env
 
-// Sockets opened in a test are closed here so the room Durable Object releases
-// its storage before the isolated-storage teardown (an open socket holds the
-// SQLite file, which Windows will not let the runner unlink between tests).
+// Sockets opened in a test are closed here, so no room keeps sending to a test
+// that has finished.
 const openSockets: WebSocket[] = []
 afterEach(() => {
   for (const ws of openSockets.splice(0)) {
@@ -26,9 +25,8 @@ afterEach(() => {
 // ---- helpers ----
 
 // A distinct client IP per call keeps the per-IP rate-limit counters from
-// bleeding across tests now that storage is shared (no isolated storage). A
-// single test does far fewer creates/joins than the limits, so a fresh IP each
-// time is safe.
+// bleeding across tests, which share storage. A single test does far fewer
+// creates/joins than the limits, so a fresh IP each time is safe.
 let ipSeq = 0
 function freshIp(): string {
   ipSeq += 1

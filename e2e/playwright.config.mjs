@@ -55,8 +55,8 @@ export default defineConfig({
       gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
       // Wrangler contacts outside hosts on its own. In order, these stop its
       // Cloudflare location lookup, its usage reports, and its npm update check
-      // (nothing listens on port 9, so the check fails at once).
-      env: { NODE_ENV: 'test', WRANGLER_SEND_METRICS: 'false', npm_registry: 'http://127.0.0.1:9/' },
+      // (which runs only to fill in the banner).
+      env: { NODE_ENV: 'test', WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true' },
     },
     {
       command: `node node_modules/vite/bin/vite.js preview --port ${SITE_PORT} --strictPort --outDir "${site}"`,

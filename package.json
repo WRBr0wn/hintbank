@@ -21,8 +21,8 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@cloudflare/vitest-pool-workers": "^0.8.71",
-    "@cloudflare/workers-types": "^4.20250906.0",
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.66.1",
     "@types/react": "^19.1.5",
@@ -35,7 +35,7 @@
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.62.1",
     "vite": "^6.3.5",
-    "vitest": "^3.2.4",
-    "wrangler": "4.35.0"
+    "vitest": "^5.1.2",
+    "wrangler": "4.177.0"
   }
 }
