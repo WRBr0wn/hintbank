@@ -97,6 +97,28 @@ describe('matchTerms', () => {
     expect(matchTerms(['France'], 'fra')).toEqual(['France'])
   })
 
+  it('finds accented names from a query without accents', () => {
+    expect(matchTerms(['Emily Dickinson', 'Charlotte Brontë'], 'bronte')).toEqual(['Charlotte Brontë'])
+  })
+
+  it('accepts accents in the query, whether or not the name has them', () => {
+    expect(matchTerms(['Charlotte Brontë'], 'BRONTË')).toEqual(['Charlotte Brontë'])
+    expect(matchTerms(['Charlotte Brontë'], 'bronte\u0308')).toEqual(['Charlotte Brontë'])
+    expect(matchTerms(['Matilda'], 'mátil')).toEqual(['Matilda'])
+  })
+
+  it('treats curly and straight apostrophes alike, on either side', () => {
+    for (const query of ["charlotte's", 'charlotte\u2019s', 'charlotte\u2018s']) {
+      expect(matchTerms(["Charlotte's Web"], query)).toEqual(["Charlotte's Web"])
+    }
+    expect(matchTerms(['Farfetch\u2019d'], "farfetch'd")).toEqual(['Farfetch\u2019d'])
+  })
+
+  it('keeps prefix matches first when accents are ignored', () => {
+    expect(matchTerms(['Les Misérables', 'Misery', 'Épice Noire', 'Special Epic'], 'mis')).toEqual(['Misery', 'Les Misérables'])
+    expect(matchTerms(['Special Epic', 'Épice Noire'], 'epic')).toEqual(['Épice Noire', 'Special Epic'])
+  })
+
   it('caps the number of matches', () => {
     const many = Array.from({ length: 50 }, (_, i) => `Term${i}`)
     expect(matchTerms(many, 'term', 5)).toHaveLength(5)

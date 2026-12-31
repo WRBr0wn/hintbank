@@ -81,7 +81,7 @@ test('the menu, setup, and randomizer pages pass axe', async ({ context, page, w
   await expect(page.getByRole('heading', { name: 'Hint Bank' })).toBeVisible()
   await checkAxe(page, 'the main menu')
 
-  for (const edition of ['geography', 'pokemon']) {
+  for (const edition of ['geography', 'pokemon', 'books']) {
     await page.goto(`/hintbank/${edition}-edition/`)
     await expect(page.getByRole('heading', { name: 'Mode' })).toBeVisible()
     await checkAxe(page, `${edition} setup`)

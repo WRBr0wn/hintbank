@@ -17,18 +17,29 @@ export function guessPool(categories: Category[], settings: RoomSettings): strin
   return filterPool(categories, settings.categoryIds, settings.tagValues)
 }
 
-// Matches for a typed query, case-insensitive, only past the minimum character
+// Accents, apostrophe style, and case do not count when matching: phones type
+// curly apostrophes, and few players type accents.
+function fold(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[\u2018\u2019]/g, "'")
+    .toLowerCase()
+}
+
+// Matches for a typed query, compared folded, only past the minimum character
 // count. Terms whose name starts with the query lead, then the rest that contain
-// it, capped so the box stays short.
+// it, capped so the box stays short. Returns the pool's own spelling, the only
+// one the server accepts.
 export function matchTerms(pool: string[], query: string, limit = GUESS_MATCH_LIMIT): string[] {
-  const q = query.trim().toLowerCase()
+  const q = fold(query.trim())
   if (q.length < GUESS_QUERY_MIN) return []
   const prefix: string[] = []
   const contains: string[] = []
   for (const term of pool) {
-    const lower = term.toLowerCase()
-    if (lower.startsWith(q)) prefix.push(term)
-    else if (lower.includes(q)) contains.push(term)
+    const folded = fold(term)
+    if (folded.startsWith(q)) prefix.push(term)
+    else if (folded.includes(q)) contains.push(term)
   }
   return [...prefix, ...contains].slice(0, limit)
 }

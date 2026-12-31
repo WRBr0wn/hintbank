@@ -2,11 +2,11 @@
 
 A hint-giving party game for **2–8 players**, played on one shared screen - or in an online multiplayer room, everyone on their own device.
 
-Hint Bank is a **general party game that ships as editions.** You pick an edition from the main menu, then play. Two editions are live today: **Pokémon**, covering the full National Dex and other assorted categories, and **Geography**, covering the real world from countries to mountain ranges. More are on the way behind the same engine.
+Hint Bank is a **general party game that ships as editions.** You pick an edition from the main menu, then play. Three editions are live today: **Pokémon**, covering the full National Dex and other assorted categories, **Geography**, covering the real world from countries to mountain ranges, and **Books**, covering titles, authors, characters, and places from fairy tales to current fantasy. More are on the way behind the same engine.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="screenshots/menu-dark.png">
-  <img src="screenshots/menu-light.png" alt="The main menu: tiles for the Pokémon and Geography editions, Books and Marvel marked as coming soon, and a box to join a room by its code.">
+  <img src="screenshots/menu-light.png" alt="The main menu: tiles for the Pokémon, Geography, and Books editions, Marvel marked as coming soon, and a box to join a room by its code.">
 </picture>
 
 ## The idea
@@ -35,7 +35,8 @@ The app opens on a main menu where you pick an edition. An edition is a self-con
 
 - **Pokémon** - live, the original edition.
 - **Geography** - live, the first from-scratch edition: the real world, filtered by continent.
-- **Books**, **Marvel** - listed as "soon" placeholders for now.
+- **Books** - live: famous books and the people and places in them, filtered by shelf.
+- **Marvel** - listed as a "soon" placeholder for now.
 
 ## Ways to play
 
@@ -48,10 +49,11 @@ Pick a mode at setup. It locks for the session.
 
 ## Categories
 
-Within an edition, pick one or more answer categories at setup. They mix into a single pool, so a turn can pull from any of them. When the categories you pick carry a tag, a filter appears to narrow the pool - by Generation in Pokémon, by Continent in Geography.
+Within an edition, pick one or more answer categories at setup. They mix into a single pool, so a turn can pull from any of them. When the categories you pick carry a tag, a filter appears to narrow the pool - by Generation in Pokémon, by Continent in Geography, by Shelf in Books.
 
 - **Pokémon edition** - Pokémon (the full National Dex), Gym Leaders (every leader and kahuna), Towns & Cities (every mainline settlement), Games, Items (the recognizable picks), Items: Deep Cuts (everything else, for completionists), Badges, and Professors.
 - **Geography edition** - Countries and Capitals (the whole map, all the way down to the capitals nobody remembers), plus Landmarks, Rivers & Lakes, and Mountains & Ranges (kept to the recognizable side).
+- **Books edition** - Titles, Authors, Characters, and Places. The seven shelves are Classics, Fantasy, Kids, Modern Fiction, Mystery & Horror, Sci-Fi & Dystopian, and Young Adult, so a group can stick to what it has read.
 
 In Randomizer mode, categories are picked on the randomizer page instead of at setup.
 
@@ -91,7 +93,7 @@ The hinter rotates so everyone hints once per **session**, and totals carry acro
 - The rules live in a small, self-contained engine (`src/engine/`) that's edition-agnostic; it knows nothing about Pokémon or any other content.
 - Editions are self-contained bundles: each declares its own categories, identity, avatars, and credits in `src/editions/`, with assets under `public/editions/<id>/`. Adding an edition is a drop-in, the same way adding a category is.
 - Every page is its own entry: the menu, each edition's game, and each edition's randomizer.
-- Pokémon names and sprites are bundled locally under `public/editions/pokemon/`; Geography and the non-Dex categories are hand-curated bundled data.
+- Pokémon names and sprites are bundled locally under `public/editions/pokemon/`; Geography, Books, and the non-Dex categories are hand-curated bundled data.
 - Static build, deployed via GitHub Pages.
 
 ## Running it
@@ -113,8 +115,8 @@ Multiplayer in dev needs the room server running too: `npx wrangler dev` from `s
 
 ## Roadmap
 
-Two editions are fully playable across all four modes (In Person, Online: One Device, Online + Randomizer, and Online: Multiplayer): Pokémon with eight categories and Geography with five. The editions architecture is proven, with Books and Marvel listed as "soon." Still ahead: building out those editions.
+Three editions are fully playable across all four modes (In Person, Online: One Device, Online + Randomizer, and Online: Multiplayer): Pokémon with eight categories, Geography with five, and Books with four. The editions architecture is proven, with Marvel listed as "soon." Still ahead: building out that edition.
 
 ## Credit
 
-Credits are per-edition. The Pokémon edition is an unofficial, fan-made adaptation, not affiliated with Nintendo, Game Freak, or The Pokémon Company; its names and sprites belong to their respective owners, with data and sprites via PokéAPI. It began from a one-off video, "Guess The Pokemon But Use The FEWEST Hints!", which invited anyone to build a web version. Editions built from scratch, like Geography, carry their own credits, or none.
+Credits are per-edition. The Pokémon edition is an unofficial, fan-made adaptation, not affiliated with Nintendo, Game Freak, or The Pokémon Company; its names and sprites belong to their respective owners, with data and sprites via PokéAPI. It began from a one-off video, "Guess The Pokemon But Use The FEWEST Hints!", which invited anyone to build a web version. The Books edition is also an unofficial fan project; its titles, characters, and places belong to their respective owners. Editions built from scratch, like Geography, carry their own credits, or none.

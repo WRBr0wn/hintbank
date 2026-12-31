@@ -21,7 +21,8 @@ import {
   type GameState,
   type SessionState,
 } from './engine'
-import { editionById, randomizerPath, termPasses, type Category, type TagValue } from './editions'
+import { editionById, randomizerPath } from './editions'
+import { buildDeck } from './localDeck'
 import { avatarsFor } from './avatars'
 import styles from './App.module.css'
 
@@ -31,24 +32,6 @@ type Phase = 'setup' | 'pass' | 'hinter' | 'leaderboard'
 // deck needs that many cards. Derived from the settings rather than a magic number,
 // and slice naturally caps it at the pool size when a category is short.
 const deckSizeFor = (answersPerGame: number) => answersPerGame + BANK_CAP
-
-// Categories come from the active edition, so the platform holds no global list.
-// The deck is names only; the board renders them verbatim.
-function buildDeck(categories: Category[], categoryIds: string[], tagValues: TagValue[], deckSize: number): string[] {
-  const pool: string[] = []
-  for (const id of categoryIds) {
-    const category = categories.find((c) => c.id === id)
-    if (!category) continue
-    for (const term of category.terms) {
-      if (termPasses(term, tagValues)) pool.push(term.name)
-    }
-  }
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[pool[i], pool[j]] = [pool[j], pool[i]]
-  }
-  return pool.slice(0, deckSize)
-}
 
 // One edition's game page, Setup through Leaderboard. The edition is fixed by
 // which HTML page this runs on (its entry passes the id); the menu is its own
